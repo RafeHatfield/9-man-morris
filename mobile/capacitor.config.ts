@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.ficklefoibles.morris',
+  appId: 'com.rafehatfield.morris',
   appName: 'Morris',
   webDir: 'dist',
   ios: {

@@ -47,11 +47,11 @@ jobs:
           phone=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl bootstatus "$phone" -b
           xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$phone" com.ficklefoibles.morris
+          xcrun simctl launch "$phone" com.rafehatfield.morris
           sleep 20
           xcrun simctl io "$phone" screenshot simulator.png
           # Fails if the app has crashed since it was launched.
-          xcrun simctl spawn "$phone" launchctl list | grep com.ficklefoibles.morris
+          xcrun simctl spawn "$phone" launchctl list | grep com.rafehatfield.morris
       - uses: actions/upload-artifact@v6
         with:
           name: simulator

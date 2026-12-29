@@ -36,6 +36,8 @@ Design decisions the GDD genuinely leaves open are recorded in `DECISIONS.md` wi
 | `npm run lint` | ESLint, `--max-warnings 0` — a warning is a failure (GDD §8.5) |
 | `npm run typecheck` | `next typegen && tsc --noEmit`. The typegen step is not optional: `src/app` uses Next 16's generated `LayoutProps`/`PageProps` globals, so a bare `tsc` on a fresh checkout fails until they exist |
 
+The iPhone app in `mobile/` is a separate package with its own commands: see `mobile/README.md`. It needs Node 24.
+
 ## Architecture rules
 
 - **The server is the only authority.** Every mutation goes through `apply()` server-side. The client sends an intent plus `expectedVersion` and adopts whatever the server returns. It never trusts its own optimistic state.

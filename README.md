@@ -73,5 +73,6 @@ On Redis, a room expires seven days after its last **write** — a move, but als
 | `src/lib/client` | The browser half of online play: one door for every request, the poll, and the rules for when a seat is given up. |
 | `src/components` | The SVG board and the chrome around it. No rules logic — the board is driven by `GameState` plus a list of legal actions. |
 | `src/app` | `/` (new game), `/g/[roomId]` (online), `/local` (hot-seat). |
+| `mobile` | The iPhone app: its own package around the same engine. See `mobile/README.md`. |
 
 The server is the only authority. A client sends an intent plus the version it thinks it is acting on, and adopts whatever the server returns. Clients poll `GET /api/game/[id]` — every 1.5 s while it is not their turn, every 5 s otherwise, not at all while the tab is hidden, and once immediately when it comes back. There are no websockets, by design: Vercel has no persistent socket host, and a poll against Redis is invisible to a human in a turn-based game.

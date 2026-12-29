@@ -511,3 +511,30 @@ graphical object that carries meaning. Neither §6.2 nor §6.5 cites that floor 
   runtime" means `VERCEL=1` with a `VERCEL_ENV` that is not `development`, with
   absent, blank and unrecognised values all counting as a deploy so the guard
   fails closed.
+
+## iPhone app (`mobile/`)
+
+Asked for by Rafe after the web build: an iPhone app, portrait, clearly aligned
+with Dwindle. The GDD governs the web game; its §2 "out" list (sound, polish)
+does not bind the app, whose brief is Dwindle's look and feel. The §4 rules do.
+
+- **Capacitor around a small Vite page, not Godot.** Dwindle is a Godot game, so
+  Godot would share its toolchain, but it would also mean a second copy of the
+  rules in another language. This way the app imports `src/lib/engine` and the
+  board's pure helpers unchanged, and VoiceOver can read the board.
+- **Its own package.** The Next app cannot be exported as static files because of
+  its API routes, and the web deploy should not install Capacitor.
+- **Offline, two players on one phone.** Like Dwindle, it makes no network
+  requests. Whether it ever gets online play is Rafe's call and is still open.
+- **Cream and Green, not White and Black.** The pieces are a Dwindle card face and
+  card back. The engine's `W` is Cream and still moves first.
+- **A save is the list of actions, replayed through the engine on opening.** The
+  engine is then the validation, and undo is dropping the last action.
+- **`localStorage` for the save and settings.** iOS can clear it when the phone is
+  very short of space; losing one casual game then is acceptable.
+- **Dependencies beyond GDD §8.6**, all confined to `mobile/`: Capacitor (`core`,
+  `ios`, `cli`) makes it an app; `@capacitor/haptics` is the taps; Vite and its
+  React plugin build the page; `@fontsource-variable/nunito` is Dwindle's rounded
+  lettering, bundled so nothing is downloaded.
+- **CI builds it on GitHub's `xcode-27` runner**, the only place besides a Mac that
+  can show the Xcode project compiles.

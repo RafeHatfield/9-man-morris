@@ -1,0 +1,57 @@
+# Tests the iPhone app, then builds it with Xcode and opens it on a simulator.
+name: iPhone app
+on:
+  pull_request:
+    paths:
+      - mobile/**
+      - src/lib/engine/**
+      - src/components/**
+      - .github/workflows/mobile.yml
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: mobile
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+  simulator:
+    # Capacitor 9 needs Xcode 27.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run ios:sync
+      - name: Build
+        run: >
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Open it on an iPhone
+        run: |
+          phone=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$phone" com.ficklefoibles.morris
+          sleep 20
+          xcrun simctl io "$phone" screenshot simulator.png
+          # Fails if the app has crashed since it was launched.
+          xcrun simctl spawn "$phone" launchctl list | grep com.ficklefoibles.morris
+      - uses: actions/upload-artifact@v6
+        with:
+          name: simulator
+          path: mobile/simulator.png

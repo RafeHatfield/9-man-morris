@@ -25,7 +25,7 @@ export function Board(props: BoardProps) {
   const { state, previous, legal, selected, onPointTap } = props;
   const marks = buildMarks(state, legal, selected);
   const last = state.lastMove;
-  const mill = state.pendingRemoval ? flashingMill(state) : null;
+  const mill = previous !== null && state.pendingRemoval ? flashingMill(state) : null;
 
   const arrived =
     last !== null && previous !== null && previous.board[last.to] === null
@@ -115,27 +115,29 @@ export function Board(props: BoardProps) {
         )}
       </svg>
 
-      {marks.map((m, i) => (
-        <button
-          key={i}
-          type="button"
-          disabled={legal.length === 0}
-          onClick={() => onPointTap(i)}
-          aria-label={`Point ${i + 1}, ${m.occupant === null ? 'empty' : `${SIDE[m.occupant]} piece`}${
-            m.removable ? ', can be taken' : ''
-          }`}
-          aria-pressed={m.selectable ? m.selected : undefined}
-          data-point={i}
-          data-removable={m.removable || undefined}
-          className="point"
-          style={{
-            left: `${POINT_XY[i].x}%`,
-            top: `${POINT_XY[i].y}%`,
-            width: `${TAP_SIZE}%`,
-            height: `${TAP_SIZE}%`,
-          }}
-        />
-      ))}
+      <div className="hold">
+        {marks.map((m, i) => (
+          <button
+            key={i}
+            type="button"
+            disabled={legal.length === 0}
+            onClick={() => onPointTap(i)}
+            aria-label={`Point ${i + 1}, ${m.occupant === null ? 'empty' : `${SIDE[m.occupant]} piece`}${
+              m.removable ? ', can be taken' : ''
+            }`}
+            aria-pressed={m.selectable ? m.selected : undefined}
+            data-point={i}
+            data-removable={m.removable || undefined}
+            className="point"
+            style={{
+              left: `${POINT_XY[i].x}%`,
+              top: `${POINT_XY[i].y}%`,
+              width: `${TAP_SIZE}%`,
+              height: `${TAP_SIZE}%`,
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

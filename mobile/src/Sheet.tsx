@@ -7,12 +7,14 @@ export interface SheetProps {
   /** Omit for a sheet that only its own buttons can leave. */
   onClose?: () => void;
   className?: string;
+  /** Added to the panel itself. */
+  panelClass?: string;
   /** Drawn on the dimmed table, behind the panel. */
   behind?: ReactNode;
   children: ReactNode;
 }
 
-export function Sheet({ title, onClose, className = '', behind, children }: SheetProps) {
+export function Sheet({ title, onClose, className = '', panelClass = '', behind, children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -35,7 +37,7 @@ export function Sheet({ title, onClose, className = '', behind, children }: Shee
       }}
     >
       {behind}
-      <div className="panel">
+      <div className={`panel ${panelClass}`}>
         <h2>{title}</h2>
         {children}
         {onClose && (

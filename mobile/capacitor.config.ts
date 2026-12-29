@@ -7,8 +7,9 @@ const config: CapacitorConfig = {
   ios: {
     // The page never scrolls; without this the whole table rubber-bands.
     scrollEnabled: false,
-    backgroundColor: '#968d7c',
   },
+  // Dwindle has no status bar either.
+  plugins: { SystemBars: { hidden: true } },
 };
 
 export default config;

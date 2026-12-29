@@ -12,7 +12,8 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: `http://127.0.0.1:${PORT}`, screenshot: 'only-on-failure' },
   projects: [
-    // The smallest and largest iPhones that run iOS 16, and a current one.
+    // The iPhone SE with Display Zoom on and off, a current iPhone, the largest.
+    { name: 'iphone-se-zoomed', use: phone(320, 568) },
     { name: 'iphone-se', use: phone(375, 667) },
     { name: 'iphone', use: phone(393, 852) },
     { name: 'iphone-max', use: phone(440, 956) },

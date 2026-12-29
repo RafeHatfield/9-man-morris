@@ -6,6 +6,7 @@ on:
       - mobile/**
       - src/lib/engine/**
       - src/components/**
+      - e2e/scripted-game.ts
       - .github/workflows/mobile.yml
 permissions:
   contents: read

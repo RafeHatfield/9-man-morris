@@ -131,6 +131,7 @@ export function GameScreen(props: GameScreenProps) {
         <Sheet
           title={resultTitle(state)}
           className="result"
+          panelClass="hold"
           behind={state.result?.winner && <Confetti />}
         >
           <p data-testid="reason">{resultReason(state)}</p>

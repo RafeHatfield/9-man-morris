@@ -77,6 +77,7 @@ test('a game survives closing the app, and a new one does not lose it early', as
   await playAll(page, OPENING);
   await page.reload();
   await shot(page, 'home-continue');
+  await expectReachable(page);
 
   // Opened by mistake: nothing played, so the old game is still there.
   await button(page, 'New game').click();
@@ -87,6 +88,55 @@ test('a game survives closing the app, and a new one does not lose it early', as
   await button(page, 'Undo').click();
   await expect(page.getByTestId('turn')).toHaveText('Cream to place');
   await expect(page.getByTestId('tray-W')).toContainText('5 to place');
+});
+
+test('a game undone to an empty board is not offered again', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Play').click();
+  await point(page, 0).click();
+  await button(page, 'Undo').click();
+  await button(page, 'Home').click();
+  await expect(button(page, 'Play')).toBeVisible();
+});
+
+test('undoing a capture does not flash the mill again', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Play').click();
+  await playAll(page, OPENING);
+  await expect(page.locator('.mill-glow')).toHaveCount(3);
+  await point(page, 20).click();
+  await button(page, 'Undo').click();
+  await expect(page.getByTestId('turn')).toHaveText('Cream takes a piece');
+  await expect(page.locator('.mill-glow')).toHaveCount(0);
+});
+
+test('a double tap does not reach the screen that opens under it', async ({ page }) => {
+  /** Two real taps on the same spot, as an impatient thumb makes them. */
+  async function doubleTap(name: string, below = 0) {
+    const box = await button(page, name).boundingBox();
+    if (box === null) throw new Error(`${name} has no box`);
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2 + below];
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(150);
+    await page.touchscreen.tap(x, y);
+  }
+
+  await page.goto('/');
+  await button(page, 'Play').click();
+  await playAll(page, OPENING);
+  await button(page, 'Home').click();
+  await doubleTap('New game');
+  await page.waitForTimeout(500);
+  await expect(page.locator('.board .piece')).toHaveCount(0);
+  await button(page, 'Home').click();
+  await button(page, 'Continue').click();
+  await expect(page.locator('.board .piece')).toHaveCount(OPENING.length);
+
+  await button(page, 'End game').click();
+  await page.waitForTimeout(400);
+  await doubleTap('Cream resigns', 20);
+  await expect(page.getByRole('dialog', { name: 'Green wins.' })).toBeVisible();
+  await expect(button(page, 'Play again')).toBeVisible();
 });
 
 test('only pieces outside a mill can be taken', async ({ page }) => {
@@ -120,6 +170,10 @@ test('resigning and agreeing a draw both ask first', async ({ page }) => {
 test('settings are kept, and dark is a real theme', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Settings').click();
+  const panel = await page.locator('.panel').boundingBox();
+  const dark = await page.getByRole('radio', { name: 'Dark' }).boundingBox();
+  if (panel === null || dark === null) throw new Error('settings are not shown');
+  expect(dark.x + dark.width).toBeLessThanOrEqual(panel.x + panel.width);
   await page.getByRole('radio', { name: 'Dark' }).check();
   await page.getByRole('switch', { name: 'Sounds' }).uncheck();
   await page.waitForTimeout(400);

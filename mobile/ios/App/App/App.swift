@@ -9,6 +9,7 @@ struct CapacitorApp: App {
         WindowGroup {
             CapacitorView()
                 .ignoresSafeArea()
+                .statusBarHidden()
                 .onOpenURL { url in
                     SceneDelegateProxy.shared.handle(openURL: url)
                 }

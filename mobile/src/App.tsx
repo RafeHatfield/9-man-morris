@@ -12,6 +12,8 @@ export function App() {
 
   useTheme(settings.theme);
 
+  // Only a move or an undo is saved. A new game with nothing played is not, so
+  // opening one by mistake does not lose the game already on the phone.
   function changeGame(next: Game) {
     setGame(next);
     saveGame(next);
@@ -49,9 +51,11 @@ export function App() {
   );
 }
 
-/** Puts the light or dark table under everything, following the phone on Auto. */
+/**
+ * Puts the light or dark table under everything, following the phone on Auto.
+ * `index.html` makes the same choice once, before the first paint.
+ */
 function useTheme(theme: Settings['theme']) {
-  // Before the first paint, so a dark phone never sees the light table.
   useLayoutEffect(() => {
     const system = window.matchMedia('(prefers-color-scheme: dark)');
     const lay = () => {

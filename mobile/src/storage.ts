@@ -17,13 +17,10 @@ export function loadGame(): Game | null {
   return deserialize(localStorage.getItem(GAME_KEY));
 }
 
-/**
- * Saves a game under way and forgets a finished one. A game with no moves yet
- * changes nothing, so opening a new game by mistake does not lose the old one.
- */
+/** Saves a game under way. One that is over, or undone to nothing, is forgotten. */
 export function saveGame(game: Game): void {
   if (isUnderWay(game)) localStorage.setItem(GAME_KEY, serialize(game));
-  else if (game.actions.length > 0) localStorage.removeItem(GAME_KEY);
+  else localStorage.removeItem(GAME_KEY);
 }
 
 export function loadSettings(): Settings {

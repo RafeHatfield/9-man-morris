@@ -21,7 +21,7 @@ After changing any code, run `npm run ios` again before pressing Run.
 |---|---|
 | `npm run dev` | The app in a browser, for quick changes |
 | `npm test` | Unit tests: undo, saving, sounds |
-| `npm run test:e2e` | Whole games at three iPhone sizes; leaves pictures in `screenshots/` |
+| `npm run test:e2e` | Whole games at four iPhone sizes; leaves pictures in `screenshots/` |
 | `npm run ios:sync` | Builds and copies the page into the Xcode project |
 
 ## Where things are

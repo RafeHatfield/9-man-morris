@@ -1,0 +1,21 @@
+<!-- The app icon: one green piece on the linen table. Exported at 1024 × 1024
+     to ios/App/App/Assets.xcassets/AppIcon.appiconset. Matches src/Piece.tsx. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="table" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#a59e8e" />
+      <stop offset="1" stop-color="#857c6d" />
+    </radialGradient>
+    <pattern id="lattice" width="84" height="84" patternUnits="userSpaceOnUse" x="512" y="480">
+      <path d="M0 0L84 84M84 0L0 84" stroke="#8fbcae" stroke-opacity=".5" stroke-width="6" />
+    </pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#table)" />
+  <path d="M0 480H1024M512 0V1024" stroke="#2b2625" stroke-opacity=".6" stroke-width="30" />
+  <circle cx="512" cy="584" r="352" fill="#281e14" fill-opacity=".3" />
+  <circle cx="512" cy="526" r="340" fill="#ddd4c2" />
+  <circle cx="512" cy="480" r="340" fill="#fefcf7" />
+  <circle cx="512" cy="480" r="262" fill="#1c5044" />
+  <circle cx="512" cy="480" r="262" fill="url(#lattice)" />
+  <path d="M512 358L634 480L512 602L390 480Z" fill="#fefcf7" />
+</svg>

@@ -511,3 +511,42 @@ graphical object that carries meaning. Neither §6.2 nor §6.5 cites that floor 
   runtime" means `VERCEL=1` with a `VERCEL_ENV` that is not `development`, with
   absent, blank and unrecognised values all counting as a deploy so the guard
   fails closed.
+
+## iPhone app (`mobile/`)
+
+Asked for by Rafe after the web build: an iPhone app, portrait, clearly aligned
+with Dwindle. The GDD governs the web game; its §2 "out" list (sound, polish)
+does not bind the app, whose brief is Dwindle's look and feel. The §4 rules do.
+
+- **Capacitor around a small Vite page, not Godot.** Dwindle is a Godot game, so
+  Godot would share its toolchain, but it would also mean a second copy of the
+  rules in another language. This way the app imports `src/lib/engine` and the
+  board's pure helpers unchanged, and VoiceOver can read the board.
+- **Its own package.** The Next app cannot be exported as static files because of
+  its API routes, and the web deploy should not install Capacitor.
+- **Online play goes through the web game's server, unchanged.** Rafe asked for the
+  app to be online and for the web version to be left alone. The app reuses
+  `src/lib/client` whole, so the two cannot disagree about the protocol, and an app
+  player can play a browser player. Playing on one phone makes no requests.
+- **iOS makes the requests, not the page.** The server sends no CORS headers, and
+  adding them would be a change to the web version. `mobile/src/server.ts` hands
+  the client's requests to Capacitor's native HTTP.
+- **Friends join with a code or a browser link.** Tapping a link cannot open the
+  app: that needs a file served by the web version. The code is the room's id.
+- **Several online games at once.** A one-day timer invites it, so the app keeps a
+  list of rooms where the web has only its address bar. A finished game leaves the
+  list when its player goes home, unless they have offered a rematch.
+- **No notifications.** Being told it is your turn needs a push server.
+- **Cream and Green, not White and Black.** The pieces are a Dwindle card face and
+  card back. The engine's `W` is Cream and still moves first.
+- **A save is the list of actions, replayed through the engine on opening.** The
+  engine is then the validation, and undo is dropping the last action.
+- **`localStorage` for the save and settings.** iOS can clear it when the phone is
+  very short of space; losing one casual game then is acceptable.
+- **Dependencies beyond GDD §8.6**, all confined to `mobile/`: Capacitor (`core`,
+  `ios`, `cli`) makes it an app; `@capacitor/haptics` is the taps;
+  `@capacitor/share` is the iPhone share sheet, for sending an invitation; Vite and its
+  React plugin build the page; `@fontsource-variable/nunito` is Dwindle's rounded
+  lettering, bundled so nothing is downloaded.
+- **CI builds it on GitHub's `xcode-27` runner**, the only place besides a Mac that
+  can show the Xcode project compiles.

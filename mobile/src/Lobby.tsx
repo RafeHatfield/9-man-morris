@@ -1,11 +1,10 @@
 /** Starting, joining and coming back to online games. */
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { DEFAULT_TIMER_MS, TIMER_CHOICES, type PublicRoom } from '@/lib/api/types';
-import { REFUSAL } from '@/lib/api/refusals';
-import { fetchRoom } from '@/lib/client/api';
 import { timerLabel } from '@/lib/client/clock';
 import { colourFor, readSeat } from '@/lib/client/seat';
+import { useRoom } from '@/lib/client/useRoom';
 import { Icon } from './Icons';
 import {
   forgetRoom,
@@ -15,6 +14,12 @@ import {
   startOnline,
   type Entry,
 } from './online';
+
+/** What went wrong, shown in the card it went wrong in. */
+interface Problem {
+  card: 'start' | 'join';
+  why: string;
+}
 
 export interface LobbyProps {
   onOpen: (roomId: string) => void;
@@ -26,26 +31,35 @@ export function Lobby({ onOpen, onHome }: LobbyProps) {
   const [timerMs, setTimerMs] = useState<number | null>(DEFAULT_TIMER_MS);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState('');
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const left = useRef(false);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+    };
+  }, []);
 
-  async function enter(entry: Promise<Entry>) {
+  async function enter(card: Problem['card'], entry: Promise<Entry>) {
     setBusy(true);
-    setProblem('');
+    setProblem(null);
     const result = await entry;
+    // Gone elsewhere while it was on its way: the game is under "Your games".
+    if (left.current) return;
     setBusy(false);
     if (result.ok) onOpen(result.id);
-    else setProblem(result.why);
+    else setProblem({ card, why: result.why });
   }
 
   function join(event: FormEvent) {
     event.preventDefault();
-    void enter(joinOnline(code));
+    void enter('join', joinOnline(code));
   }
 
-  function forget(id: string) {
+  const forget = useCallback((id: string) => {
     forgetRoom(id);
     setRooms(loadRooms());
-  }
+  }, []);
 
   return (
     <main className="screen lobby">
@@ -60,7 +74,7 @@ export function Lobby({ onOpen, onHome }: LobbyProps) {
         <section className="card">
           <h2>Your games</h2>
           {rooms.map((id) => (
-            <RoomRow key={id} id={id} onOpen={onOpen} onGone={forget} />
+            <RoomRow key={id} id={id} disabled={busy} onOpen={onOpen} onGone={forget} />
           ))}
         </section>
       )}
@@ -85,10 +99,11 @@ export function Lobby({ onOpen, onHome }: LobbyProps) {
           type="button"
           className="pill pill-primary"
           disabled={busy}
-          onClick={() => void enter(startOnline(timerMs))}
+          onClick={() => void enter('start', startOnline(timerMs))}
         >
           Start and invite
         </button>
+        {problem?.card === 'start' && <ProblemLine why={problem.why} />}
       </section>
 
       <form className="card" onSubmit={join}>
@@ -108,41 +123,41 @@ export function Lobby({ onOpen, onHome }: LobbyProps) {
         <button type="submit" className="pill" disabled={busy || code.trim() === ''}>
           Join
         </button>
+        {problem?.card === 'join' && <ProblemLine why={problem.why} />}
       </form>
-
-      <p className="problem" role="alert">
-        {problem}
-      </p>
     </main>
   );
 }
 
 interface RoomRowProps {
   id: string;
+  disabled: boolean;
   onOpen: (id: string) => void;
   onGone: (id: string) => void;
 }
 
+function ProblemLine({ why }: { why: string }) {
+  return (
+    <p className="problem" role="alert">
+      {why}
+    </p>
+  );
+}
+
+/** Nothing here needs the quick polling a game does, so every room is "ours". */
+const UNHURRIED = () => true;
+
 /** One game to go back to, and whether it is waiting for you. */
-function RoomRow({ id, onOpen, onGone }: RoomRowProps) {
-  const [room, setRoom] = useState<PublicRoom | null>(null);
+function RoomRow({ id, disabled, onOpen, onGone }: RoomRowProps) {
+  const { room, status } = useRoom(id, UNHURRIED);
+  const missing = status === 'missing';
 
   useEffect(() => {
-    let left = false;
-    void fetchRoom(id).then((result) => {
-      if (left) return;
-      if (result.ok) setRoom(result.data);
-      else if (result.status === 404 && result.error === REFUSAL.roomNotFound) onGone(id);
-    });
-    return () => {
-      left = true;
-    };
-    // Asked once, when the lobby opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+    if (missing) onGone(id);
+  }, [missing, id, onGone]);
 
   return (
-    <button type="button" className="room" onClick={() => onOpen(id)}>
+    <button type="button" className="room" disabled={disabled} onClick={() => onOpen(id)}>
       <strong>{showCode(id)}</strong>
       <span>{room === null ? '' : roomStatus(room)}</span>
     </button>
@@ -150,9 +165,11 @@ function RoomRow({ id, onOpen, onGone }: RoomRowProps) {
 }
 
 function roomStatus(room: PublicRoom): string {
-  if (room.game.result !== null) return 'Finished';
-  if (!room.seats.W || !room.seats.B) return 'Waiting for a friend';
   const seat = readSeat(room.id);
-  const yours = seat !== null && colourFor(seat, room.gameNumber) === room.game.turn;
-  return yours ? 'Your turn' : 'Their turn';
+  const you = seat === null ? null : colourFor(seat, room.gameNumber);
+  if (room.game.result !== null) {
+    return you !== null && room.rematch[you] ? 'Rematch offered' : 'Finished';
+  }
+  if (!room.seats.W || !room.seats.B) return 'Waiting for a friend';
+  return you === room.game.turn ? 'Your turn' : 'Their turn';
 }

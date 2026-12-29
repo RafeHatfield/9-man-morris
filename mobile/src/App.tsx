@@ -41,6 +41,7 @@ export function App() {
         />
       ) : online !== null ? (
         <OnlineScreen
+          key={online.roomId}
           roomId={online.roomId}
           settings={settings}
           onLeave={() => setOnline(null)}

@@ -535,7 +535,7 @@ does not bind the app, whose brief is Dwindle's look and feel. The §4 rules do.
   app: that needs a file served by the web version. The code is the room's id.
 - **Several online games at once.** A one-day timer invites it, so the app keeps a
   list of rooms where the web has only its address bar. A finished game leaves the
-  list when its player goes home.
+  list when its player goes home, unless they have offered a rematch.
 - **No notifications.** Being told it is your turn needs a push server.
 - **Cream and Green, not White and Black.** The pieces are a Dwindle card face and
   card back. The engine's `W` is Cream and still moves first.

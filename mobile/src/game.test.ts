@@ -73,3 +73,10 @@ test('each kind of move has its own sound and haptic', () => {
   );
   expect(heard.at(-1)).toBe('over');
 });
+
+test('a mill and its capture arriving together sound like the capture', () => {
+  const taken = play(opening, { type: 'remove', point: 20 });
+  const beforeMill = opening.states.at(-2);
+  if (beforeMill === undefined) throw new Error('the opening is empty');
+  expect(eventBetween(beforeMill, current(taken))).toBe('take');
+});

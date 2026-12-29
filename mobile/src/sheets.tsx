@@ -115,6 +115,8 @@ export interface EndSheetProps extends Closable {
   /** The draw is already offered: nothing to do but wait. */
   drawWaiting?: boolean;
   resignLabel: string;
+  /** An earlier tap is still on its way, and would swallow this one. */
+  busy?: boolean;
   onDraw: () => void;
   onResign: () => void;
 }
@@ -123,6 +125,7 @@ export function EndSheet(props: EndSheetProps) {
   const {
     drawLabel,
     drawWaiting = false,
+    busy = false,
     resignLabel,
     onDraw,
     onResign,
@@ -130,10 +133,15 @@ export function EndSheet(props: EndSheetProps) {
   } = props;
   return (
     <Sheet title="End this game?" onClose={onClose}>
-      <button type="button" className="pill" disabled={drawWaiting} onClick={onDraw}>
+      <button
+        type="button"
+        className="pill"
+        disabled={busy || drawWaiting}
+        onClick={onDraw}
+      >
         {drawLabel}
       </button>
-      <button type="button" className="pill" onClick={onResign}>
+      <button type="button" className="pill" disabled={busy} onClick={onResign}>
         {resignLabel}
       </button>
     </Sheet>

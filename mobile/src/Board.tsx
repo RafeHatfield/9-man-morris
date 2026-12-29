@@ -31,10 +31,11 @@ export function Board(props: BoardProps) {
     last !== null && previous !== null && previous.board[last.to] === null
       ? last.to
       : null;
+  // A captured piece is one that went without moving.
   const takenAt =
-    previous?.pendingRemoval === true
-      ? previous.board.findIndex((c, i) => c !== null && state.board[i] === null)
-      : -1;
+    previous?.board.findIndex(
+      (c, i) => c !== null && state.board[i] === null && i !== last?.from,
+    ) ?? -1;
   const taken = previous?.board[takenAt] ?? null;
 
   return (

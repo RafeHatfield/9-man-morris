@@ -146,7 +146,9 @@ test('a player who runs out of time loses when the other claims it', async ({
     route.continue({ postData: JSON.stringify({ timerMs: 4_000 }) }),
   );
   const green = await seated(browser, page);
-  await expect(page.getByRole('timer')).toBeVisible();
+  // Both sides show a clock; only the one to move is counting, and red near the end.
+  await expect(page.getByRole('timer')).toHaveCount(2);
+  await expect(page.locator('.clock-urgent')).toHaveCount(1);
   await button(green, 'Claim the win').click(NEWS);
   await expect(green.getByRole('dialog', { name: 'You win.' })).toBeVisible();
   await expect(page.getByTestId('reason')).toHaveText('Cream ran out of time.', NEWS);
@@ -164,4 +166,64 @@ test('joining says plainly why it did not work', async ({ page, browser }) => {
   await third.context().setOffline(true);
   await button(third, 'Start and invite').click();
   await expect(third.getByRole('alert')).toContainText('can’t be reached');
+});
+
+test('a slow start does not follow the player into another game', async ({
+  page,
+  browser,
+}) => {
+  await seated(browser, page);
+  await point(page, 0).click();
+  await expect(turn(page)).toHaveText('Green to place');
+  await button(page, 'Home').click();
+
+  await page.route('**/api/game', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.continue();
+  });
+  await button(page, 'Play online').click();
+  const created = page.waitForResponse('**/api/game');
+  await button(page, 'Start and invite').click();
+  await expect(page.locator('.room')).toBeDisabled();
+  await button(page, 'Home').click();
+  await button(page, 'Play here').click();
+  await created;
+  await page.waitForTimeout(300);
+  await expect(turn(page)).toHaveText('Cream to place');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  // Nothing was lost: both games are waiting in the lobby.
+  await button(page, 'Home').click();
+  await button(page, 'Play online').click();
+  await expect(page.locator('.room')).toHaveCount(2);
+});
+
+test('a sheet left open when the game ends does not cover the rematch', async ({
+  page,
+  browser,
+}) => {
+  const green = await seated(browser, page);
+  await button(page, 'End game').click();
+  await button(green, 'End game').click();
+  await button(green, 'Resign').click();
+  await expect(page.getByRole('dialog', { name: 'You win.' })).toBeVisible(NEWS);
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await button(green, 'Rematch').click();
+  await button(page, 'Accept the rematch').click(NEWS);
+  await expect(turn(page)).toHaveText('Cream to place');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('a rematch accepted after going home is still there', async ({ page, browser }) => {
+  const green = await seated(browser, page);
+  await button(green, 'End game').click();
+  await button(green, 'Resign').click();
+  await button(page, 'Rematch').click(NEWS);
+  await expect(button(page, 'Waiting for a rematch…')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Home' }).click();
+  await button(page, 'Play online').click();
+  await expect(page.locator('.room')).toContainText('Rematch offered');
+  await button(green, 'Accept the rematch').click(NEWS);
+  // The list keeps itself up to date.
+  await expect(page.locator('.room')).toContainText('Their turn', NEWS);
 });

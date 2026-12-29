@@ -79,6 +79,12 @@ export type GameEvent = 'place' | 'slide' | 'mill' | 'take' | 'over';
 export function eventBetween(before: GameState, after: GameState): GameEvent {
   if (after.result !== null) return 'over';
   if (after.pendingRemoval) return 'mill';
-  if (before.pendingRemoval) return 'take';
+  // Online, a mill and its capture can arrive together, so look for the loss.
+  if (count(after) < count(before)) return 'take';
   return after.lastMove?.from === null ? 'place' : 'slide';
+}
+
+/** Pieces in the game, in hand or on the board. Only a capture lowers it. */
+function count({ board, hand }: GameState): number {
+  return hand.W + hand.B + board.filter((cell) => cell !== null).length;
 }

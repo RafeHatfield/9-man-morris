@@ -65,6 +65,8 @@ export function OnlineScreen({ roomId, settings, onLeave }: OnlineScreenProps) {
 
   const state = room.game;
   const over = state.result !== null;
+  // A finished game closes whatever was open, or it would cover the rematch.
+  if (over && open !== null) setOpen(null);
   const ready = room.seats.W && room.seats.B;
   const legal = yourTurn ? legalActions(state) : [];
   // Derived, so no news from the server can leave a piece selected that is gone.
@@ -92,21 +94,19 @@ export function OnlineScreen({ roomId, settings, onLeave }: OnlineScreenProps) {
 
   const answerDraw: Call = (token, r) => offerDraw(roomId, token, r, theyOfferDraw);
 
-  function leaveFinished() {
-    forgetRoom(roomId);
+  /** With a rematch on offer the friend may yet accept, and its clock would run. */
+  function leaveFinished(offered: boolean) {
+    if (!offered && !busy) forgetRoom(roomId);
     onLeave();
   }
 
   const tray = (player: Player) => (
     <Tray state={state} player={player} note={you === player && 'you'}>
-      {remaining !== null && state.turn === player && (
-        <span
-          className={isUrgent(remaining) ? 'clock clock-urgent' : 'clock'}
-          role="timer"
-          aria-label="Time left this turn"
-        >
-          {formatClock(remaining)}
-        </span>
+      {remaining !== null && room.timerMs !== null && (
+        <Clock
+          running={state.turn === player}
+          ms={state.turn === player ? remaining : room.timerMs}
+        />
       )}
     </Tray>
   );
@@ -184,7 +184,7 @@ export function OnlineScreen({ roomId, settings, onLeave }: OnlineScreenProps) {
       </footer>
 
       {open === 'rules' && <RulesSheet onClose={() => setOpen(null)} />}
-      {open === 'end' && !over && (
+      {open === 'end' && (
         <EndSheet
           drawLabel={
             theyOfferDraw
@@ -194,6 +194,7 @@ export function OnlineScreen({ roomId, settings, onLeave }: OnlineScreenProps) {
                 : 'Offer a draw'
           }
           drawWaiting={youOfferDraw}
+          busy={busy}
           resignLabel="Resign"
           onDraw={() => {
             send(answerDraw);
@@ -233,12 +234,31 @@ export function OnlineScreen({ roomId, settings, onLeave }: OnlineScreenProps) {
                   : 'Rematch'}
             </button>
           )}
-          <button type="button" className="link" onClick={leaveFinished}>
+          <button
+            type="button"
+            className="link"
+            onClick={() => leaveFinished(you !== null && room.rematch[you])}
+          >
             Home
           </button>
         </Sheet>
       )}
     </main>
+  );
+}
+
+/** The side to move counts down; the other shows the full turn it will get. */
+function Clock({ running, ms }: { running: boolean; ms: number }) {
+  const time = formatClock(ms);
+  return (
+    <span
+      className={running && isUrgent(ms) ? 'clock clock-urgent' : 'clock'}
+      role="timer"
+      aria-label={running ? `${time} left` : `${time} a turn`}
+      data-running={running || undefined}
+    >
+      {time}
+    </span>
   );
 }
 

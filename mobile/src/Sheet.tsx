@@ -14,7 +14,14 @@ export interface SheetProps {
   children: ReactNode;
 }
 
-export function Sheet({ title, onClose, className = '', panelClass = '', behind, children }: SheetProps) {
+export function Sheet({
+  title,
+  onClose,
+  className = '',
+  panelClass = '',
+  behind,
+  children,
+}: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;

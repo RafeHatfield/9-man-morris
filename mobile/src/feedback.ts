@@ -75,12 +75,7 @@ function tone(delay: number, hz: number, length: number, level: number): void {
   source.stop(ctx.currentTime + delay + length);
 }
 
-function fade(
-  ctx: AudioContext,
-  delay: number,
-  length: number,
-  level: number,
-): GainNode {
+function fade(ctx: AudioContext, delay: number, length: number, level: number): GainNode {
   const start = ctx.currentTime + delay;
   const gain = new GainNode(ctx, { gain: 0 });
   gain.gain.setValueAtTime(0, start);

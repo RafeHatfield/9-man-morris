@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { pieceCounts } from '@/components/chromeModel';
 import { interpretTap } from '@/components/interaction';
-import { legalActions, type Action, type GameState, type Player } from '@/lib/engine';
+import { legalActions, type Action, type GameState } from '@/lib/engine';
 import { Board } from './Board';
 import { current, draw, eventBetween, play, undo, type Game } from './game';
 import { feedback } from './feedback';
 import { Icon } from './Icons';
-import { PieceShape } from './Piece';
 import { Sheet } from './Sheet';
 import { EndSheet, RulesSheet } from './sheets';
 import type { Settings } from './storage';
+import { Confetti, Tray } from './table';
 import { resultReason, resultTitle, SIDE, turnText } from './words';
 
 export interface GameScreenProps {
@@ -121,7 +120,8 @@ export function GameScreen(props: GameScreenProps) {
       {open === 'rules' && <RulesSheet onClose={() => setOpen(null)} />}
       {open === 'end' && (
         <EndSheet
-          side={SIDE[state.turn]}
+          drawLabel="Agree a draw"
+          resignLabel={`${SIDE[state.turn]} resigns`}
           onDraw={() => advance(draw(game))}
           onResign={() => act({ type: 'resign' })}
           onClose={() => setOpen(null)}
@@ -144,42 +144,5 @@ export function GameScreen(props: GameScreenProps) {
         </Sheet>
       )}
     </main>
-  );
-}
-
-/** A side's pieces still to place, then how many it has left on the board. */
-function Tray({ state, player }: { state: GameState; player: Player }) {
-  const { hand, onBoard } = pieceCounts(state, player);
-  const active = state.result === null && state.turn === player;
-  return (
-    <div className={active ? 'tray tray-active' : 'tray'} data-testid={`tray-${player}`}>
-      <svg viewBox="0 0 122 26" aria-hidden="true">
-        {Array.from({ length: hand > 0 ? hand : 1 }, (_, i) => (
-          <g key={i} transform={`translate(${12 + i * 12} 11.5)`}>
-            <PieceShape player={player} r={9.5} />
-          </g>
-        ))}
-      </svg>
-      <p>
-        <strong>{hand > 0 ? hand : onBoard}</strong>{' '}
-        {hand > 0 ? 'to place' : 'on the board'}
-      </p>
-    </div>
-  );
-}
-
-const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
-  left: `${(i * 37 + 5) % 100}%`,
-  animationDelay: `${0.5 + ((i * 13) % 10) / 12}s`,
-  animationDuration: `${2.4 + ((i * 7) % 10) / 6}s`,
-}));
-
-function Confetti() {
-  return (
-    <div className="confetti" aria-hidden="true">
-      {CONFETTI.map((style, i) => (
-        <i key={i} style={style} />
-      ))}
-    </div>
   );
 }

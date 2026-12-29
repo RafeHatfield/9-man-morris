@@ -15,17 +15,16 @@ export function RulesSheet({ onClose }: Closable) {
           <b>Place.</b> Take turns putting your nine pieces on empty points.
         </li>
         <li>
-          <b>Slide.</b> Once every piece is placed, slide one along a line to the
-          next empty point.
+          <b>Slide.</b> Once every piece is placed, slide one along a line to the next
+          empty point.
         </li>
         <li>
-          <b>Take.</b> Three of yours along a line is a mill. Make one and take
-          one of theirs. Pieces in a mill are safe unless there is nothing else
-          to take.
+          <b>Take.</b> Three of yours along a line is a mill. Make one and take one of
+          theirs. Pieces in a mill are safe unless there is nothing else to take.
         </li>
         <li>
-          <b>Win.</b> Leave the other side with two pieces, or with nowhere to
-          move. Fifty moves without a capture is a draw.
+          <b>Win.</b> Leave the other side with two pieces, or with nowhere to move. Fifty
+          moves without a capture is a draw.
         </li>
       </ol>
     </Sheet>
@@ -36,12 +35,13 @@ export function AboutSheet({ onClose }: Closable) {
   return (
     <Sheet title="About" onClose={onClose}>
       <p>
-        Nine Men’s Morris is one of the oldest board games still played. People
-        scratched its three squares into stone and wood for centuries.
+        Nine Men’s Morris is one of the oldest board games still played. People scratched
+        its three squares into stone and wood for centuries.
       </p>
       <p>
-        There are no ads, no accounts and nothing to buy. It does not connect to
-        the internet and it collects nothing about you.
+        There are no ads, no accounts and nothing to buy. Playing online sends your moves
+        through the game’s own server, which forgets a game after seven days. Playing on
+        one phone never uses the internet.
       </p>
       <p className="quiet">A Fickle Foibles game.</p>
     </Sheet>
@@ -111,20 +111,30 @@ function Toggle({ label, on, onChange }: ToggleProps) {
 }
 
 export interface EndSheetProps extends Closable {
-  /** The side to move, which is the side that would be resigning. */
-  side: string;
+  drawLabel: string;
+  /** The draw is already offered: nothing to do but wait. */
+  drawWaiting?: boolean;
+  resignLabel: string;
   onDraw: () => void;
   onResign: () => void;
 }
 
-export function EndSheet({ side, onDraw, onResign, onClose }: EndSheetProps) {
+export function EndSheet(props: EndSheetProps) {
+  const {
+    drawLabel,
+    drawWaiting = false,
+    resignLabel,
+    onDraw,
+    onResign,
+    onClose,
+  } = props;
   return (
     <Sheet title="End this game?" onClose={onClose}>
-      <button type="button" className="pill" onClick={onDraw}>
-        Agree a draw
+      <button type="button" className="pill" disabled={drawWaiting} onClick={onDraw}>
+        {drawLabel}
       </button>
       <button type="button" className="pill" onClick={onResign}>
-        {side} resigns
+        {resignLabel}
       </button>
     </Sheet>
   );

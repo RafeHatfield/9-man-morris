@@ -26,5 +26,6 @@ export function resultReason(state: GameState): string {
   const loser = SIDE[opponentOf(winner)];
   if (reason === 'millout') return `${loser} is down to two pieces.`;
   if (reason === 'blocked') return `${loser} has nowhere left to move.`;
+  if (reason === 'forfeit') return `${loser} ran out of time.`;
   return `${loser} resigned.`;
 }

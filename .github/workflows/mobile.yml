@@ -4,8 +4,8 @@ on:
   pull_request:
     paths:
       - mobile/**
-      - src/lib/engine/**
-      - src/components/**
+      - src/**
+      - package-lock.json
       - e2e/scripted-game.ts
       - .github/workflows/mobile.yml
 permissions:
@@ -22,7 +22,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      # The online tests play through the real web game.
       - run: npm ci
+        working-directory: .
+      - run: npm ci
+      - run: npm run typecheck
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

@@ -524,8 +524,19 @@ does not bind the app, whose brief is Dwindle's look and feel. The §4 rules do.
   board's pure helpers unchanged, and VoiceOver can read the board.
 - **Its own package.** The Next app cannot be exported as static files because of
   its API routes, and the web deploy should not install Capacitor.
-- **Offline, two players on one phone.** Like Dwindle, it makes no network
-  requests. Whether it ever gets online play is Rafe's call and is still open.
+- **Online play goes through the web game's server, unchanged.** Rafe asked for the
+  app to be online and for the web version to be left alone. The app reuses
+  `src/lib/client` whole, so the two cannot disagree about the protocol, and an app
+  player can play a browser player. Playing on one phone makes no requests.
+- **iOS makes the requests, not the page.** The server sends no CORS headers, and
+  adding them would be a change to the web version. `mobile/src/server.ts` hands
+  the client's requests to Capacitor's native HTTP.
+- **Friends join with a code or a browser link.** Tapping a link cannot open the
+  app: that needs a file served by the web version. The code is the room's id.
+- **Several online games at once.** A one-day timer invites it, so the app keeps a
+  list of rooms where the web has only its address bar. A finished game leaves the
+  list when its player goes home.
+- **No notifications.** Being told it is your turn needs a push server.
 - **Cream and Green, not White and Black.** The pieces are a Dwindle card face and
   card back. The engine's `W` is Cream and still moves first.
 - **A save is the list of actions, replayed through the engine on opening.** The
@@ -533,7 +544,8 @@ does not bind the app, whose brief is Dwindle's look and feel. The §4 rules do.
 - **`localStorage` for the save and settings.** iOS can clear it when the phone is
   very short of space; losing one casual game then is acceptable.
 - **Dependencies beyond GDD §8.6**, all confined to `mobile/`: Capacitor (`core`,
-  `ios`, `cli`) makes it an app; `@capacitor/haptics` is the taps; Vite and its
+  `ios`, `cli`) makes it an app; `@capacitor/haptics` is the taps;
+  `@capacitor/share` is the iPhone share sheet, for sending an invitation; Vite and its
   React plugin build the page; `@fontsource-variable/nunito` is Dwindle's rounded
   lettering, bundled so nothing is downloaded.
 - **CI builds it on GitHub's `xcode-27` runner**, the only place besides a Mac that

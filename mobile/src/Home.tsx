@@ -10,6 +10,7 @@ export interface HomeProps {
   onSettings: (settings: Settings) => void;
   onContinue: () => void;
   onNew: () => void;
+  onOnline: () => void;
 }
 
 type Open = 'rules' | 'settings' | 'about' | null;
@@ -21,7 +22,7 @@ const EXTRAS: readonly { open: Open & IconName; label: string }[] = [
 ];
 
 export function Home(props: HomeProps) {
-  const { canContinue, settings, onSettings, onContinue, onNew } = props;
+  const { canContinue, settings, onSettings, onContinue, onNew, onOnline } = props;
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
 
@@ -43,18 +44,21 @@ export function Home(props: HomeProps) {
       <h1>Morris</h1>
       <p className="tagline">Three in a row takes a piece.</p>
 
+      <button type="button" className="pill pill-primary" onClick={onOnline}>
+        Play online
+      </button>
       {canContinue ? (
-        <>
-          <button type="button" className="pill pill-primary" onClick={onContinue}>
+        <div className="pair">
+          <button type="button" className="pill" onClick={onContinue}>
             Continue
           </button>
           <button type="button" className="pill" onClick={onNew}>
             New game
           </button>
-        </>
+        </div>
       ) : (
-        <button type="button" className="pill pill-primary" onClick={onNew}>
-          Play
+        <button type="button" className="pill" onClick={onNew}>
+          Play here
         </button>
       )}
       <p className="caption">two players, one phone</p>

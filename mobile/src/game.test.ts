@@ -68,6 +68,8 @@ test('each kind of move has its own sound and haptic', () => {
     'take',
     'place',
   ]);
-  expect(heard[MILL_OUT_GAME.findIndex((a) => a.type === 'move' && a.from === 11)]).toBe('slide');
+  expect(heard[MILL_OUT_GAME.findIndex((a) => a.type === 'move' && a.from === 11)]).toBe(
+    'slide',
+  );
   expect(heard.at(-1)).toBe('over');
 });

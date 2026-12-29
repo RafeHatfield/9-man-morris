@@ -18,8 +18,19 @@ export default defineConfig({
     { name: 'iphone', use: phone(393, 852) },
     { name: 'iphone-max', use: phone(440, 956) },
   ],
-  webServer: {
-    command: `npx vite build && npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
-    url: `http://127.0.0.1:${PORT}`,
-  },
+  webServer: [
+    {
+      // The real web game, whose server the online tests play through.
+      command: 'npm run build && npm run start -- --port 3100',
+      cwd: '..',
+      url: 'http://127.0.0.1:3100',
+      env: { MORRIS_E2E: '1' },
+      timeout: 180_000,
+    },
+    {
+      command: `npx vite build && npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
+      url: `http://127.0.0.1:${PORT}`,
+      env: { MORRIS_SERVER: 'http://127.0.0.1:3100' },
+    },
+  ],
 });

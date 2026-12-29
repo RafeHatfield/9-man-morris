@@ -2,12 +2,16 @@ import { useLayoutEffect, useState } from 'react';
 import { newGame, type Game } from './game';
 import { GameScreen } from './GameScreen';
 import { Home } from './Home';
+import { Lobby } from './Lobby';
+import { OnlineScreen } from './OnlineScreen';
 import { LatticePattern } from './Piece';
 import { loadGame, loadSettings, saveGame, saveSettings, type Settings } from './storage';
 
 export function App() {
-  /** The game on the table, or null on the home screen. */
+  /** The one-phone game on the table, if that is what is being played. */
   const [game, setGame] = useState<Game | null>(null);
+  /** The online lobby, or the room being played in. */
+  const [online, setOnline] = useState<'lobby' | { roomId: string } | null>(null);
   const [settings, setSettings] = useState(loadSettings);
 
   useTheme(settings.theme);
@@ -30,13 +34,25 @@ export function App() {
   return (
     <>
       <LatticePattern />
-      {game === null ? (
+      {online === 'lobby' ? (
+        <Lobby
+          onOpen={(roomId) => setOnline({ roomId })}
+          onHome={() => setOnline(null)}
+        />
+      ) : online !== null ? (
+        <OnlineScreen
+          roomId={online.roomId}
+          settings={settings}
+          onLeave={() => setOnline(null)}
+        />
+      ) : game === null ? (
         <Home
           canContinue={saved !== null}
           settings={settings}
           onSettings={changeSettings}
           onContinue={() => setGame(saved)}
           onNew={() => setGame(newGame())}
+          onOnline={() => setOnline('lobby')}
         />
       ) : (
         <GameScreen

@@ -1,49 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
-import type { Action } from '../../src/lib/engine';
+import { expect, test } from '@playwright/test';
 import { MILL_OUT_GAME, OPENING, PROTECTED_REMOVAL } from '../../e2e/scripted-game';
-
-const point = (page: Page, i: number) => page.locator(`[data-point="${i}"]`);
-const button = (page: Page, name: string) =>
-  page.getByRole('button', { name, exact: true });
-
-async function playAll(page: Page, actions: readonly Action[]) {
-  for (const a of actions) {
-    if (a.type === 'move') {
-      await point(page, a.from).click();
-      await expect(point(page, a.from)).toHaveAttribute('aria-pressed', 'true');
-      await point(page, a.to).click();
-    } else if (a.type === 'place' || a.type === 'remove') {
-      await point(page, a.point).click();
-    }
-  }
-}
-
-function shot(page: Page, name: string) {
-  const { width } = page.viewportSize() ?? { width: 0 };
-  return page.screenshot({ path: `screenshots/${width}-${name}.png` });
-}
-
-/** Everything a thumb has to hit is on screen, and at least 44 pt each way. */
-async function expectReachable(page: Page) {
-  const screen = page.viewportSize() ?? { width: 0, height: 0 };
-  for (const target of await page.getByRole('button').all()) {
-    const box = await target.boundingBox();
-    if (box === null) throw new Error('a button has no box');
-    const name = await target.getAttribute('aria-label');
-    expect(box.width, `${name} width`).toBeGreaterThanOrEqual(44);
-    expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44);
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(screen.width);
-    expect(box.y + box.height).toBeLessThanOrEqual(screen.height);
-  }
-}
+import { button, expectReachable, playAll, point, shot } from './taps';
 
 test('a whole game, from the home screen to a win and another game', async ({ page }) => {
   await page.goto('/');
   await expectReachable(page);
   await shot(page, 'home');
-  await button(page, 'Play').click();
+  await button(page, 'Play here').click();
   await expect(page.getByTestId('turn')).toHaveText('Cream to place');
   await expectReachable(page);
 
@@ -71,9 +34,11 @@ test('a whole game, from the home screen to a win and another game', async ({ pa
   await expect(page.locator('.board .piece')).toHaveCount(0);
 });
 
-test('a game survives closing the app, and a new one does not lose it early', async ({ page }) => {
+test('a game survives closing the app, and a new one does not lose it early', async ({
+  page,
+}) => {
   await page.goto('/');
-  await button(page, 'Play').click();
+  await button(page, 'Play here').click();
   await playAll(page, OPENING);
   await page.reload();
   await shot(page, 'home-continue');
@@ -92,16 +57,16 @@ test('a game survives closing the app, and a new one does not lose it early', as
 
 test('a game undone to an empty board is not offered again', async ({ page }) => {
   await page.goto('/');
-  await button(page, 'Play').click();
+  await button(page, 'Play here').click();
   await point(page, 0).click();
   await button(page, 'Undo').click();
   await button(page, 'Home').click();
-  await expect(button(page, 'Play')).toBeVisible();
+  await expect(button(page, 'Play here')).toBeVisible();
 });
 
 test('undoing a capture does not flash the mill again', async ({ page }) => {
   await page.goto('/');
-  await button(page, 'Play').click();
+  await button(page, 'Play here').click();
   await playAll(page, OPENING);
   await expect(page.locator('.mill-glow')).toHaveCount(3);
   await point(page, 20).click();
@@ -122,7 +87,7 @@ test('a double tap does not reach the screen that opens under it', async ({ page
   }
 
   await page.goto('/');
-  await button(page, 'Play').click();
+  await button(page, 'Play here').click();
   await playAll(page, OPENING);
   await button(page, 'Home').click();
   await doubleTap('New game');
@@ -141,7 +106,7 @@ test('a double tap does not reach the screen that opens under it', async ({ page
 
 test('only pieces outside a mill can be taken', async ({ page }) => {
   await page.goto('/');
-  await button(page, 'Play').click();
+  await button(page, 'Play here').click();
   await playAll(page, PROTECTED_REMOVAL);
   await expect(page.locator('[data-removable]')).toHaveCount(1);
   await point(page, 0).click();
@@ -150,7 +115,7 @@ test('only pieces outside a mill can be taken', async ({ page }) => {
 
 test('resigning and agreeing a draw both ask first', async ({ page }) => {
   await page.goto('/');
-  await button(page, 'Play').click();
+  await button(page, 'Play here').click();
   await button(page, 'End game').click();
   await button(page, 'Done').click();
   await expect(page.getByTestId('turn')).toHaveText('Cream to place');
@@ -164,7 +129,7 @@ test('resigning and agreeing a draw both ask first', async ({ page }) => {
   await button(page, 'Agree a draw').click();
   await expect(page.getByRole('dialog', { name: 'A draw.' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Home' }).click();
-  await expect(button(page, 'Play')).toBeVisible();
+  await expect(button(page, 'Play here')).toBeVisible();
 });
 
 test('settings are kept, and dark is a real theme', async ({ page }) => {
@@ -189,19 +154,20 @@ test('settings are kept, and dark is a real theme', async ({ page }) => {
   await page.waitForTimeout(400);
   await shot(page, 'dark-rules');
   await button(page, 'Done').click();
-  await button(page, 'Play').click();
+  await button(page, 'Play here').click();
   await playAll(page, OPENING);
   await page.waitForTimeout(900);
   await shot(page, 'dark-mill');
 });
 
-test('nothing leaves the phone', async ({ page, baseURL }) => {
+test('playing on one phone never uses the internet', async ({ page, baseURL }) => {
   const outside: string[] = [];
   page.on('request', (r) => {
-    if (!r.url().startsWith(baseURL ?? '')) outside.push(r.url());
+    const { origin, pathname } = new URL(r.url());
+    if (origin !== baseURL || pathname.startsWith('/api')) outside.push(r.url());
   });
   await page.goto('/');
-  await button(page, 'Play').click();
+  await button(page, 'Play here').click();
   await playAll(page, OPENING);
   expect(outside).toEqual([]);
 });

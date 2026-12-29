@@ -10,7 +10,10 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "types": ["vite/client", "node"],
-    "paths": { "@/*": ["../src/*"] }
+    "paths": {
+      "@/*": ["../src/*"],
+      "react": ["./node_modules/@types/react"]
+    }
   },
   "include": ["src", "e2e", "*.ts"]
 }

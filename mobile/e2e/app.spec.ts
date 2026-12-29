@@ -170,10 +170,10 @@ test('resigning and agreeing a draw both ask first', async ({ page }) => {
 test('settings are kept, and dark is a real theme', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Settings').click();
-  const panel = await page.locator('.panel').boundingBox();
-  const dark = await page.getByRole('radio', { name: 'Dark' }).boundingBox();
-  if (panel === null || dark === null) throw new Error('settings are not shown');
-  expect(dark.x + dark.width).toBeLessThanOrEqual(panel.x + panel.width);
+  const overhang = await page
+    .locator('.panel')
+    .evaluate((panel) => panel.scrollWidth - panel.clientWidth);
+  expect(overhang).toBe(0);
   await page.getByRole('radio', { name: 'Dark' }).check();
   await page.getByRole('switch', { name: 'Sounds' }).uncheck();
   await page.waitForTimeout(400);

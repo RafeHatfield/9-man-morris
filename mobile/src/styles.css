@@ -606,8 +606,14 @@ h1 {
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding: 0 clamp(8px, 3.6vw, 15px);
+  padding: 0 15px;
   border-radius: 22px;
+}
+@media (max-width: 360px) {
+  .segments span {
+    padding: 0 8px;
+    font-size: 15px;
+  }
 }
 .segments input:checked + span {
   background: var(--accent);
